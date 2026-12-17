@@ -1268,7 +1268,7 @@ globalThis.createShadowGate=function({wrap,video,on,isPaused,beforeEnter}){
 (function(){'use strict';
 const scenes={
  '去窑口':{id:'kiln-tongs',cue:136,theme:'celadon',route:'青瓷',title:'稳盏落台',kind:'balance',steps:['稳住','移盏','落台'],instruction:'左右扶盏，稳在青色区。留意晃动的余势。',note:'左右拖动小盏，或按住 ← →。接近中线就松手，轻扶比猛推容易稳住。',win:'小盏稳稳落台'},
- '寿宴':{id:'silk-draw',cue:185,theme:'embroidery',route:'苏绣',title:'轻分丝线',kind:'silk',steps:['第一缕','第二缕','第三缕'],instruction:'向右牵丝，线变红就松开。等它回软再接着引。',note:'拖金色线头，或按住 → 引丝。松手时已抽出的丝会保留，拉到底再松开。',win:'三缕丝，轻轻分开'},
+ '寿宴':{id:'silk-draw',cue:185,theme:'embroidery',route:'苏绣',title:'轻分丝线',kind:'silk',steps:['第一缕','第二缕','第三缕'],instruction:'向右拖动金珠，花亮时松手。',note:'将金珠拖到花心，或按住「引丝」或右方向键。花亮后松手，便能分出一缕。中途松手会保留进度，三缕都分开后即可继续。',win:'三缕丝，轻轻分开'},
  '演出成功':{id:'shadow-fan',cue:61.5,theme:'shadow',route:'皮影',title:'执扇亮相',kind:'rhythm',steps:['抬腕','舒臂','亮相'],instruction:'跟着三声鼓点，金圈与内圈重合时点下。',note:'点击发光按钮 / 空格 / 回车 · 失误只重接当前一拍',win:'三拍成戏，满堂喝彩'}
 };
 // A damped spring follows actual input; release keeps momentum and settles naturally.
@@ -1282,24 +1282,28 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
  const spec=scenes[wrap?.dataset.chapter],ui=wrap?.querySelector('.story-qte');if(!spec||!ui||!video)return null;
  const get=s=>ui.querySelector(s),live=get('.qte-live'),field=get('.qte-playfield'),start=get('.qte-start'),easy=get('.qte-easy'),ready=get('.qte-ready-actions'),arena=get('.qte-arena'),handle=get('.qte-handle'),left=get('.qte-left'),right=get('.qte-right'),pull=get('.qte-pull'),beatButton=get('.qte-beat'),meter=get('.qte-meter'),preview=wrap.querySelector('.qte-preview'),steps=[...ui.querySelectorAll('.qte-steps span')];
  let state='ready',visible=false,passed=false,disposed=false,slow=false,clock=null,last=0,elapsed=0,successWait=0,step=0,errors=0,combo=0,tilt=.55,steady=0,danger=0,progress=0,tension=0,beat=0,beatCued=false,phasePause=0,feedbackUntil=0,grip=null,control=null,key=null,interacted=false,poseStep=0;
+ const silk=spec.kind==='silk';
+ if(silk){
+  easy.hidden=true;const clockFace=get('.qte-clock');if(clockFace)clockFace.hidden=true;
+ }
  const reduce=!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const motion=globalThis.createQTEMotion(reduce);let motionX=0,carry=0,accuracy=0,crisp=0;
  let lastLayout='',recovery=null;
  function recoil(){recovery=reduce?null:{tilt,progress,tension,t:0};}
  const flag=(el,k,v)=>{if(el.dataset[k]!==v)el.dataset[k]=v;};
- const cue=spec.cue,limit=()=>slow?30:18,cycle=()=>[2.55,2.13,2.7][Math.min(2,step)]*(slow?1.3:1),windowStart=()=>slow?.48:.57,windowEnd=()=>slow?.86:.82,paused=()=>disposed||!!isPaused?.()||(state==='playing'&&!!get('.qte-help')?.open);
+ const cue=spec.cue,limit=()=>silk?Infinity:slow?30:18,cycle=()=>[2.55,2.13,2.7][Math.min(2,step)]*(slow?1.3:1),windowStart=()=>slow?.48:.57,windowEnd=()=>slow?.86:.82,paused=()=>disposed||!!isPaused?.()||(state==='playing'&&!!get('.qte-help')?.open);
  const text=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t;};
  const sound=kind=>globalThis.storySound?.feedback?.(kind);
- ui.dataset.kind=spec.kind;ui.dataset.theme=spec.theme;handle.setAttribute('aria-label',spec.kind==='balance'?'拖动小盏，左右扶稳':'捏住线头，向右引丝');text(get('.qte-title'),spec.title);text(get('.qte-route'),spec.route);text(get('.qte-instruction'),spec.instruction);text(get('.qte-note'),spec.note);
+ ui.dataset.kind=spec.kind;ui.dataset.theme=spec.theme;handle.setAttribute('aria-label',spec.kind==='balance'?'拖动小盏，左右扶稳':'拖动金珠到花心，花亮松手');text(get('.qte-title'),spec.title);text(get('.qte-route'),spec.route);text(get('.qte-instruction'),spec.instruction);text(get('.qte-note'),spec.note);
  function feedback(message,kind='hint'){text(live,message);ui.dataset.feedback=kind;feedbackUntil=elapsed+1;}
  function paint(){
   const layout=state+'/'+step+'/'+slow+'/'+(phasePause>0);
   if(layout!==lastLayout){
   lastLayout=layout;
   if(ui.dataset.state!==state)ui.dataset.state=state;
-  field.hidden=state!=='playing';arena.hidden=false;const instruction=get('.qte-instruction');if(instruction)instruction.hidden=state==='success';ready.hidden=state==='playing'||state==='success';text(start,state==='failed'?'继续挑战':'开始');easy.setAttribute('aria-pressed',String(slow));text(easy,slow?'宽松节奏 · 已开':'宽松节奏');
+  field.hidden=state!=='playing';arena.hidden=false;const instruction=get('.qte-instruction');if(instruction)instruction.hidden=state==='success';ready.hidden=state==='playing'||state==='success';text(start,state==='failed'?'继续挑战':silk?'开始分丝':'开始');easy.setAttribute('aria-pressed',String(slow));text(easy,slow?'宽松节奏 · 已开':'宽松节奏');
   left.hidden=right.hidden=spec.kind!=='balance';pull.hidden=spec.kind!=='silk';handle.hidden=spec.kind==='rhythm';beatButton.hidden=spec.kind!=='rhythm';
-  for(const el of [left,right,pull,handle,beatButton])el.disabled=state!=='playing'||phasePause>0;
+  for(const el of [left,right,pull,handle,beatButton])el.disabled=(state!=='playing'||phasePause>0)&&!(silk&&el===handle&&state==='ready');
   }
   const label=state==='success'?(errors===0?'一气呵成':'稳稳完成'):spec.kind==='rhythm'&&combo>1?combo+' 连击':step+' / 3';text(get('.qte-score'),label);
   steps.forEach((el,i)=>{text(el,spec.steps[i]);flag(el,'status',i<step?'done':i===step?'current':'next');});
@@ -1310,12 +1314,21 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
   ui.style.setProperty('--qte-rate',(100*Math.min(1,spec.kind==='silk'?progress:fraction)).toFixed(1)+'%');
   ui.style.setProperty('--qte-hot',(100*Math.min(1,tension)).toFixed(1)+'%');
   ui.style.setProperty('--qte-zone-width',slow?'29.6%':'20.3%');ui.style.setProperty('--qte-arm',(-15+poseStep*27)+'deg');ui.style.setProperty('--qte-travel',(step*12)+'px');
-  flag(ui,'safe',String(spec.kind==='balance'?safe:spec.kind==='silk'?tension<.72:fraction>=windowStart()&&fraction<=windowEnd()));
-  flag(ui,'strained',String(spec.kind==='silk'&&tension>=.72));flag(ui,'held',String(!!(grip||control||key)));
-  meter.value=spec.kind==='silk'?tension:Math.min(1,fraction);if(!meter.getAttribute?.('aria-label')||meter.getAttribute('aria-label')==='当前动作进度')meter.setAttribute('aria-label',spec.kind==='silk'?'丝线张力，接近满格时松手':spec.kind==='balance'?'当前阶段稳住进度':'当前节拍进度');
-  text(get('.qte-meter-name'),spec.kind==='silk'?'丝线张力':spec.kind==='balance'?'稳住这一程':'这一拍');
-  text(get('.qte-meter-value'),spec.kind==='silk'?(progress>=.97?'已引开 · 松手':tension>=.72?'丝线绷紧 · 松一松':tension>.46&&!(grip||control||key)?'等线回软…':'继续轻引  '+Math.floor(progress*100)+'%'):spec.kind==='balance'?(safe?'稳住了':tilt>0?'偏右 · 向左扶':'偏左 · 向右扶'):(fraction>=windowStart()&&fraction<=windowEnd()?'就是现在':'等光圈落下'));
-  text(get('.qte-time'),Math.max(0,limit()-elapsed).toFixed(1)+' 秒');text(beatButton.querySelector('strong'),spec.steps[Math.min(step,2)]);
+  flag(ui,'safe',String(spec.kind==='balance'?safe:silk?true:fraction>=windowStart()&&fraction<=windowEnd()));
+  if(silk){
+   const done=progress>=1,holding=!!(grip||control||key);
+   flag(ui,'bloom',String(done));flag(ui,'between',String(phasePause>0));
+   text(pull,done?(holding?'松手收丝':'轻点收丝'):holding?'引丝中…':'按住引丝');
+   if(state==='playing'){
+    const prompt=phasePause>0?'正在换丝':done?(holding?'花已亮起，松手收丝':'轻点「收丝」完成这一缕'):progress>0&&!holding?'已留住丝头，接着引':'向右拖动金珠，花亮时松手。';
+    text(get('.qte-instruction'),prompt);
+   }else if(state==='ready')text(get('.qte-instruction'),spec.instruction);
+  }
+  flag(ui,'strained','false');flag(ui,'held',String(!!(grip||control||key)));
+  meter.value=Math.min(1,fraction);if(!meter.getAttribute?.('aria-label')||meter.getAttribute('aria-label')==='当前动作进度')meter.setAttribute('aria-label',spec.kind==='silk'?'本缕引丝进度':spec.kind==='balance'?'当前阶段稳住进度':'当前节拍进度');
+  text(get('.qte-meter-name'),spec.kind==='silk'?'引丝进度':spec.kind==='balance'?'稳住这一程':'这一拍');
+  text(get('.qte-meter-value'),silk?(phasePause>0?'已收好':Math.floor(progress*100)+'%'):spec.kind==='balance'?(safe?'稳住了':tilt>0?'偏右 · 向左扶':'偏左 · 向右扶'):(fraction>=windowStart()&&fraction<=windowEnd()?'就是现在':'等光圈落下'));
+  if(!silk)text(get('.qte-time'),Math.max(0,limit()-elapsed).toFixed(1)+' 秒');text(beatButton.querySelector('strong'),spec.steps[Math.min(step,2)]);
   
  }
  function animate(dt){
@@ -1324,8 +1337,8 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
   if(phasePause>0)target=ui.dataset.feedback==='miss'?-.65:.8;
   if(state==='success')target=-Math.sin(Math.min(1,successWait/.7)*Math.PI)*.7;
   motionX=motion.step(target,dt).x;
-  ui.style.setProperty('--qte-body-x',(-motionX*12).toFixed(2)+'px');
-  ui.style.setProperty('--qte-body-y',(-Math.abs(motionX)*5).toFixed(2)+'px');
+  ui.style.setProperty('--qte-body-x',silk?(-motionX*1200/232).toFixed(3)+'%':(-motionX*12).toFixed(2)+'px');
+  ui.style.setProperty('--qte-body-y',silk?(-Math.abs(motionX)*500/190).toFixed(3)+'%':(-Math.abs(motionX)*5).toFixed(2)+'px');
   ui.style.setProperty('--qte-body-angle',(-motionX*12).toFixed(2)+'deg');
   ui.style.setProperty('--qte-pose',Math.min(1,Math.abs(motionX)*2.5).toFixed(3));
   ui.style.setProperty('--qte-squash',(1-Math.abs(motionX)*.035).toFixed(3));
@@ -1336,14 +1349,14 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
    pullForce+=(recovery.tension-tension)*p;
    if(f===1)recovery=null;
   }
-  const end=spec.kind==='silk'?244+thread*115:spec.kind==='balance'?293+lift*74:296;
+  const end=spec.kind==='silk'?239+thread*113:spec.kind==='balance'?293+lift*74:296;
   ui.style.setProperty('--qte-grip-x',(end/4).toFixed(2)+'%');
   const y=spec.kind==='balance'?100+Math.abs(lift)*6:spec.kind==='rhythm'?75:80;
   ui.style.setProperty('--qte-grip-y',(y/1.9).toFixed(2)+'%');
   const sag=spec.kind==='silk'?22*(1-Math.min(1,pullForce*1.8)):3;
   const angle=-motionX*12*Math.PI/180,dx=119.2,dy=-87*(1-Math.abs(motionX)*.035);
   const sx=92.8+dx*Math.cos(angle)-dy*Math.sin(angle)-motionX*12,sy=171+dx*Math.sin(angle)+dy*Math.cos(angle)-Math.abs(motionX)*5;
-  get('.qte-thread')?.setAttribute('d',`M ${sx.toFixed(2)} ${sy.toFixed(2)} Q 258 ${91+sag} ${end} ${y}`);
+  get('.qte-thread')?.setAttribute('d',`M ${sx.toFixed(2)} ${sy.toFixed(2)} Q ${(sx+end)*.5} ${91+sag} ${end} ${y}`);
  }
  function clearInputs(){grip=control=key=null;}
  const frames=typeof requestAnimationFrame==='function';
@@ -1355,26 +1368,28 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
  function win(){
   const gain=spec.kind==='rhythm'?crisp:spec.kind==='balance'?Math.min(3,accuracy/1.02):3;
   ui.dataset.mastery=String(Math.max(50,Math.min(100,Math.round(85+gain*5-errors*6))));
-  ui.dataset.verdict=spec.kind==='balance'?(errors?'盏已落稳。下次靠近中线时可以提前松手。':'你在晃动里找到了平衡。'):spec.kind==='rhythm'?'正中鼓点 '+crisp+' 次，接住了三拍。':(errors?'三缕丝已理开。线紧时多松片刻，会更顺。':'收放有度，三缕丝已分开。');
+  ui.dataset.verdict=spec.kind==='balance'?(errors?'盏已落稳。下次靠近中线时可以提前松手。':'你在晃动里找到了平衡。'):spec.kind==='rhythm'?'正中鼓点 '+crisp+' 次，接住了三拍。':'三缕丝已分开，细丝可以穿针了。';
   ui.style.setProperty('--qte-exit','1');state='success';clearInputs();successWait=0;feedback(errors===0?'一气呵成 · '+spec.win:'稳稳完成 · '+spec.win,'win');sound('qte-win');paint();}
  function advance(){
   step++;poseStep=step;carry=0;clearInputs();sound('qte-step');if(step>=3){win();return;}
-  recoil();feedback(spec.kind==='rhythm'?'接住了 · '+combo+' 连击':spec.steps[step-1]+'完成 · '+spec.steps[step],'good');phasePause=.6;steady=danger=progress=tension=beat=0;beatCued=false;tilt=step%2?-.55:.55;interacted=false;paint();
+  recoil();feedback(silk?spec.steps[step-1]+'已收好':spec.kind==='rhythm'?'接住了 · '+combo+' 连击':spec.steps[step-1]+'完成 · '+spec.steps[step],'good');phasePause=.6;steady=danger=progress=tension=beat=0;beatCued=false;tilt=step%2?-.55:.55;interacted=false;paint();
  }
  function stumble(message){recoil();errors++;combo=0;carry=0;steady=danger=progress=tension=beat=0;beatCued=false;clearInputs();interacted=false;tilt=step%2?-.48:.48;phasePause=.75;feedback(message,'miss');sound('qte-miss');paint();}
  function fail(){state='failed';stop();feedback('时间到 · 已保留 '+step+' 步','miss');paint();start.focus();}
+ // A pull never loses ground. The final 12% snaps to the flower so the
+ // fingertip need not land precisely on a small moving target.
  function draw(amount){
-  if(spec.kind!=='silk'||state!=='playing'||paused()||phasePause>0)return;
-  if(amount<0){progress=Math.max(0,progress+amount);tension=Math.max(0,tension+amount);return;}
-  if(progress>=.97)return;
-  const resistance=([1.43,1.62,1.78][step]||1.45)*(slow?.85:1);
-  tension=Math.min(1.2,tension+amount*resistance+(amount>.22?.34:0));progress=Math.min(1,progress+Math.min(amount,.17));
-  if(tension>=1){stumble('太急了 · 松手缓劲');return;}
-  if(progress>=.97)feedback('引开了 · 松手');else if(tension>.72)feedback('绷紧了 · 松手');paint();
+  if(!silk||state!=='playing'||paused()||phasePause>0||progress>=1||amount<=0)return;
+  const next=progress+amount;
+  progress=next>=.88?1:next;
+  tension=Math.min(.65,tension+amount*.82);
+  if(progress===1)sound('qte-beat');
+  paint();
  }
  function release(){
   const wasPulling=!!(grip||control||key);clearInputs();
-  if(wasPulling&&spec.kind==='silk'&&state==='playing'&&!paused()&&phasePause<=0&&progress>=.97&&tension<1)advance();
+  if(!wasPulling||!silk||state!=='playing'||paused()||phasePause>0)return;
+  if(progress>=1)advance();else paint();
  }
  function tick(){
   const now=performance.now(),dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now;
@@ -1382,7 +1397,7 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
   animate(dt);
   if(state==='success'){successWait+=dt;ui.style.setProperty('--qte-exit',String(reduce?1:Math.min(1,Math.max(0,(1.4-successWait)/.32))));if(successWait>=1.4)finish();return;}
   if(state!=='playing')return;
-  if(phasePause>0){phasePause=Math.max(0,phasePause-dt);paint();if(phasePause===0&&ui.contains?.(document.activeElement)===false&&!paused())(spec.kind==='rhythm'?beatButton:handle).focus();return;}
+  if(phasePause>0){phasePause=Math.max(0,phasePause-dt);paint();if(phasePause===0&&ui.contains?.(document.activeElement)===false&&!paused())(spec.kind==='rhythm'?beatButton:silk?pull:handle).focus();return;}
   elapsed+=dt;
   if(spec.kind==='balance'){
    const axis=control?.direction||(key==='ArrowLeft'?-1:key==='ArrowRight'?1:0);
@@ -1396,25 +1411,39 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
    if(steady>=.85+step*.15){advance();return;}
   }else if(spec.kind==='silk'){
    tension=Math.max(0,tension-dt*((control||key||grip) ? .08 : 1.34));
-   if(control||key==='ArrowRight')draw(dt*(slow?.42:.54));
+   if(control||key==='ArrowRight')draw(dt*.64);
   }else{
    const prev=beat/cycle();beat+=dt;const fraction=beat/cycle();
    if(prev<.16&&fraction>=.16||prev<.39&&fraction>=.39)sound('shadow-drum');
    if(!beatCued&&fraction>=windowStart()){beatCued=true;sound('qte-beat');feedback('就是现在 · '+spec.steps[step]);}
    if(beat>=cycle()){stumble('错过了 · 接下一拍');return;}
   }
-  if(elapsed>=limit()){fail();return;}
-  if(elapsed>feedbackUntil&&ui.dataset.feedback!=='hint'){ui.dataset.feedback='hint';text(live,'');}
+  if(!silk&&elapsed>=limit()){fail();return;}
+  if((silk||elapsed>feedbackUntil)&&ui.dataset.feedback!=='hint'){ui.dataset.feedback='hint';text(live,'');}
   paint();
  }
  function enter(){if(disposed||passed)return false;if(beforeEnter?.())return true;video.pause();if(!visible){visible=true;ui.hidden=false;paint();start.focus();}if(Number.isFinite(video.duration)&&video.duration>cue&&Math.abs(video.currentTime-cue)>.05)video.currentTime=cue;return true;}
  function check(){if(disposed)return;if(passed&&video.currentTime<cue-.25&&!video.ended)reset();if(!passed&&(visible||video.currentTime>=cue||video.ended))enter();if(preview){const delta=cue-video.currentTime;preview.hidden=!(delta>0&&delta<=4&&!passed&&!visible);text(preview,'即将上手 · '+spec.title);}}
- on(start,'click',()=>{if(paused()||!['ready','failed'].includes(state))return;stop();recovery=null;state='playing';carry=elapsed=steady=danger=progress=tension=beat=phasePause=0;beatCued=false;interacted=false;tilt=step%2?-.55:.55;const help=get('.qte-help');if(help)help.open=false;feedback('');paint();(spec.kind==='rhythm'?beatButton:handle).focus();launchClock();});
+ function begin(){if(paused()||!['ready','failed'].includes(state))return;stop();recovery=null;state='playing';carry=elapsed=steady=danger=progress=tension=beat=phasePause=0;beatCued=false;interacted=false;tilt=step%2?-.55:.55;const help=get('.qte-help');if(help)help.open=false;feedback('');paint();(spec.kind==='rhythm'?beatButton:silk?pull:handle).focus();launchClock();}
+ on(start,'click',begin);
  on(easy,'click',()=>{if(paused()||!['ready','failed'].includes(state))return;slow=!slow;paint();});
  const playable=()=>state==='playing'&&!paused()&&phasePause<=0;
- on(handle,'pointerdown',e=>{if(!playable()||grip||control||(e.button!==undefined&&e.button!==0))return;e.preventDefault();grip={id:e.pointerId,x:e.clientX};control=key=null;interacted=true;handle.setPointerCapture?.(e.pointerId);});
- on(handle,'pointermove',e=>{if(!grip||grip.id!==e.pointerId)return;if(!playable()){clearInputs();return;}const width=arena.getBoundingClientRect().width;if(width<=0)return;const delta=(e.clientX-grip.x)/width;grip.x=e.clientX;if(spec.kind==='balance')tilt=Math.max(-1.15,Math.min(1.15,tilt+delta*2.7));else draw(delta*3.45);paint();});
- on(handle,'pointerup',e=>{if(grip?.id===e.pointerId)release();});['pointercancel','lostpointercapture','blur'].forEach(k=>on(handle,k,clearInputs));
+ on(handle,'pointerdown',e=>{
+  if(grip||control||(e.button!==undefined&&e.button!==0))return;
+  if(silk&&visible&&state==='ready')begin();
+  if(!playable())return;e.preventDefault();grip={id:e.pointerId,x:e.clientX,from:progress};control=key=null;interacted=true;handle.setPointerCapture?.(e.pointerId);});
+ on(handle,'pointermove',e=>{if(!grip||grip.id!==e.pointerId)return;if(!playable()){clearInputs();return;}const width=arena.getBoundingClientRect().width;if(width<=0)return;const delta=(e.clientX-grip.x)/width;
+  if(spec.kind==='balance'){grip.x=e.clientX;tilt=Math.max(-1.15,Math.min(1.15,tilt+delta*2.7));}
+  else if(silk){draw(grip.from+delta*400/113-progress);animate(0);}
+  paint();});
+ on(handle,'pointerup',e=>{
+  if(grip?.id!==e.pointerId)return;
+  if(silk&&Number.isFinite(e.clientX)&&playable()){
+   const w=arena.getBoundingClientRect().width;
+   if(w>0){draw(grip.from+(e.clientX-grip.x)*400/(113*w)-progress);animate(0);}
+  }
+  release();
+ });['pointercancel','lostpointercapture','blur'].forEach(k=>on(handle,k,clearInputs));
  for(const [el,direction] of [[left,-1],[right,1],[pull,0]]){
   on(el,'pointerdown',e=>{if(!playable()||(e.button!==undefined&&e.button!==0)||grip||control)return;e.preventDefault();control={id:e.pointerId,direction,el};key=null;interacted=true;el.setPointerCapture?.(e.pointerId);});
   on(el,'pointerup',e=>{if(control?.el===el&&control.id===e.pointerId)release();});
@@ -1422,8 +1451,12 @@ globalThis.createStoryQTE=function({wrap,video,on,isPaused,beforeEnter}){
   on(el,'keydown',e=>{if(![' ','Enter'].includes(e.key)||!playable())return;e.preventDefault();if(!e.repeat){control={el,direction};key=null;interacted=true;}});
   on(el,'keyup',e=>{if([' ','Enter'].includes(e.key)&&control?.el===el){e.preventDefault();release();}});
  }
- on(ui,'keydown',e=>{if(spec.kind==='rhythm'||!['ArrowLeft','ArrowRight'].includes(e.key)||!playable())return;e.preventDefault();if(!e.repeat){clearInputs();key=e.key;interacted=true;}});
- on(ui,'keyup',e=>{if(e.key===key){e.preventDefault();release();}});
+ on(ui,'keydown',e=>{
+  if(silk&&visible&&state==='ready'&&!e.repeat&&(e.key==='ArrowRight'||(e.target===handle&&[' ','Enter'].includes(e.key))))begin();
+  if(silk&&e.target===handle&&[' ','Enter'].includes(e.key)&&playable()){
+  e.preventDefault();if(!e.repeat&&!grip&&!control)key='ArrowRight';return;
+ }if(spec.kind==='rhythm'||!['ArrowLeft','ArrowRight'].includes(e.key)||!playable())return;e.preventDefault();if(!e.repeat){clearInputs();key=e.key;interacted=true;}});
+ on(ui,'keyup',e=>{if(e.key===key||(silk&&e.target===handle&&key==='ArrowRight'&&[' ','Enter'].includes(e.key))){e.preventDefault();release();}});
  on(ui,'focusout',e=>{if(!ui.contains?.(e.relatedTarget))clearInputs();});
  on(beatButton,'click',()=>{if(spec.kind!=='rhythm'||!playable())return;const fraction=beat/cycle();if(fraction>=windowStart()&&fraction<=windowEnd()){if(Math.abs(fraction-.695)<.065)crisp++;combo++;sound('shadow-gong');advance();}else stumble(fraction<windowStart()?'早了 · 等光圈合拢':'晚了 · 等下一圈');});
  on(get('.qte-help'),'toggle',()=>{clearInputs();last=performance.now();});
