@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-Hans"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旧页浮生 · 百工坊</title>
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body class="atelier">
+<tw-story><tw-passage>
+<header class="bench-top">
+ <a href="index.html" class="to-film" aria-label="返回旧页浮生剧情首页"><span>旧页浮生</span><i>百工坊</i></a>
+ <nav class="bench-nav" aria-label="选择技艺">
+  <a href="#wheel" data-act="wheel">拉坯</a>
+  <a href="#kiln" data-act="kiln">烧瓷</a>
+  <a href="#emb" data-act="emb">苏绣</a>
+  <details data-menu="shadow"><summary>皮影</summary><nav>
+   <a href="#classic" data-act="classic">坚持守旧</a>
+   <a href="#both" data-act="both">新旧相兼</a>
+   <a href="#new" data-act="new">推陈出新</a>
+  </nav></details>
+  <details data-menu="qte"><summary>剧情动作</summary><nav>
+   <a href="#balance" data-act="balance">稳盏落台</a>
+   <a href="#silk" data-act="silk">轻分丝线</a>
+   <a href="#rhythm" data-act="rhythm">执扇亮相</a>
+  </nav></details>
+ </nav>
+ <div class="bench-actions"><button class="bench-shelf" type="button">作品册</button><button type="button" class="bench-audio" aria-pressed="true">音效开</button><button type="button" class="bench-replay">重来</button><a href="index.html">进入剧情</a></div>
+</header>
+<main id="workbench"></main>
+<div class="bench-shade" hidden></div>
+<dialog class="bench-result" aria-label="本次练习结果"><p>百 工 坊　·　一 艺 初 成</p><h2></h2><div class="bench-comment"></div><div><button class="again">再试一次</button><button class="next-act"></button></div></dialog>
+<template id="wheel-template">
+<section class="pot">
+ <div class="pot-board"><canvas class="pot-canvas" tabindex="0" width="660" height="650" aria-label="陶轮。在泥坯边缘向内或向外拖动。键盘上下选高度，左右调整宽度"></canvas></div>
+ <aside class="pot-panel">
+  <div class="pot-kicker">龙 泉 青 瓷　／　制 坯</div>
+  <h1>轮上生形</h1>
+  <div class="pot-types" aria-label="选择器样">
+    <button data-pattern="0" aria-pressed="true"><svg viewBox="0 0 56 60"><path d="M20 3Q26 14 19 24C10 35 4 42 17 53L17 56H39V53C52 42 46 35 37 24Q30 14 36 3Z"/></svg>玉壶春瓶</button>
+    <button data-pattern="1" aria-pressed="false"><svg viewBox="0 0 56 60"><path d="M21 3V8C1 12 8 25 16 51V56H40V51C48 25 55 12 35 8V3Z"/></svg>梅瓶</button>
+    <button data-pattern="2" aria-pressed="false"><svg viewBox="0 0 56 60"><path d="M4 4Q23 20 13 30T17 52V56H39V52Q53 40 43 30T52 4Z"/></svg>花口尊</button>
+  </div>
+  <div class="pot-gold"><span>与金线器样相合</span><output class="pot-mark"></output></div>
+  <p class="pot-advice"></p>
+  <div class="pot-tools"><button class="pot-undo">撤回一手</button><button class="pot-outline" aria-pressed="true">隐去金线</button></div>
+  <div class="pot-glazes" aria-label="选釉色"><button data-glaze="#88b8a9" aria-pressed="true" style="--glaze:#88b8a9">粉青</button><button data-glaze="#507d68" aria-pressed="false" style="--glaze:#507d68">梅子青</button><button data-glaze="#bbc9c7" aria-pressed="false" style="--glaze:#bbc9c7">月白</button></div>
+  <button class="pot-fire" disabled>送 入 窑 中 <span>›</span></button>
+ </aside>
+</section>
+</template>
+<dialog class="studio-shelf" aria-label="我的作品册"><button type="button">合上 ×</button><h2>我的作品册</h2><p class="shelf-status"></p><div class="shelf-view"></div></dialog>
+<template id="shadow-template"><section class="shadow-game" hidden data-cue="41" aria-label="皮影戏 · 亲手操杆">
+<div class="shadow-scene">
+  <div class="shadow-light" aria-hidden="true"></div>
+  <div class="shadow-ghost" aria-hidden="true"><div class="shadow-limb"></div></div>
+  <div class="shadow-puppet" role="img" aria-label="红青金色镂空影偶，身杆控制脚步和俯身，手杆牵动肩部转轴"><div class="shadow-limb"></div></div>
+  <div class="shadow-control-rod shadow-stem" aria-hidden="true"></div>
+  <div class="shadow-control-rod shadow-wire" aria-hidden="true"></div>
+  <svg class="shadow-path" viewBox="0 0 1440 1024" aria-hidden="true"><path class="shadow-dashes"/><path class="shadow-arrow"/></svg>
+  <span class="shadow-target" aria-hidden="true">落</span>
+  <button class="shadow-grip shadow-body-grip" type="button" aria-label="身杆，拖动或按方向键走位俯身">身</button>
+  <button class="shadow-grip shadow-hand-grip" type="button" aria-label="手杆，向上或向下拖动，或按方向键举手收袖">手</button>
+  <div class="shadow-instruction">
+    <div class="shadow-kicker"></div>
+    <h2 class="shadow-hint" aria-live="polite"></h2>
+    <p class="shadow-feedback" role="status"></p>
+    <div class="shadow-meter" hidden>
+      <button class="shadow-gong" type="button" aria-label="合拍敲锣，也可按空格"><span class="shadow-ring" aria-hidden="true"></span><span class="shadow-strike">锣</span></button>
+      <div class="shadow-cue" aria-hidden="true"></div>
+    </div>
+    <span class="shadow-combo" hidden></span>
+  </div>
+  <div class="shadow-console"><div class="shadow-steps"></div><div class="shadow-take" hidden><span class="shadow-duration"></span><button type="button" class="shadow-review">回看</button><button type="button" class="shadow-redo">重录</button></div><button class="shadow-demo" type="button">看身段</button><small class="shadow-note"></small></div>
+  <div class="shadow-curtain"><div>
+     <span class="shadow-kicker shadow-caption"></span><h2 class="shadow-title"></h2><p class="shadow-copy"></p>
+     <button class="shadow-start" type="button">执杆开戏</button><button class="shadow-free" type="button">自由操演</button>
+     <button class="shadow-next" type="button" hidden>继续剧情</button>
+     <button class="shadow-replay" type="button" hidden>回看我的演出</button>
+  </div></div>
+</div></section>
+</template><template id="kiln-template"><section class="kiln-game kiln-three" hidden aria-label="三候成青控火小游戏">
+<div class="kiln-scenery" aria-hidden="true"></div>
+<div class="kiln-live">
+<canvas class="kiln-fire" width="800" height="500" aria-hidden="true"></canvas>
+<nav class="kiln-stages" aria-label="烧制阶段"><span data-kiln-stage="0"><b>壹</b>温窑</span><i></i><span data-kiln-stage="1"><b>贰</b>旺火</span><i></i><span data-kiln-stage="2"><b>叁</b>稳焰</span></nav>
+<div class="kiln-secret"><span class="kiln-object">素坯</span></div>
+<button class="kiln-mouth" type="button" aria-label="窑口，放下手里的柴"><span>将柴拖入此处</span></button>
+<div class="kiln-hud">
+<div class="kiln-dashboard">
+<div class="kiln-rack">
+<button class="kiln-feed" type="button" aria-label="拿起木柴，再将它放入窑口" aria-pressed="false"><canvas width="280" height="140" class="kiln-stack" aria-hidden="true"></canvas><span>拖柴入窑</span></button>
+<div class="kiln-fuel"><span></span></div>
+<small class="kiln-supply">窑内无柴</small>
+</div>
+<div class="kiln-gauge">
+<div class="kiln-temperature"><span>火候 <strong class="kiln-reading">22</strong><b class="kiln-trend">·</b></span><span class="kiln-target">守住 34—47</span><span class="kiln-held">0.0 / 3 秒</span></div>
+<div class="kiln-track"><div class="kiln-heat-fill"></div><div class="kiln-safe"></div><div class="kiln-marker"></div></div>
+<meter class="kiln-heat" min="0" max="100" value="22" aria-label="火候"></meter>
+<progress class="kiln-stable" max="3" value="0" aria-label="本阶段稳火进度"></progress>
+<p class="kiln-status" role="status">把左边的柴拖进窑口。</p>
+</div>
+<div class="kiln-wind">
+<div class="kiln-wind-name">风 门 <output class="kiln-opening">35%</output></div>
+<label class="kiln-shutter">
+<span class="kiln-panel"></span>
+<input class="kiln-pump" type="range" min="0" max="100" value="35" step="1" aria-label="拖动风门，左收右开">
+<span class="kiln-ring"></span>
+</label>
+<div class="kiln-directions"><span>收风</span><span>加风</span></div>
+</div>
+</div>
+</div>
+<canvas class="kiln-floating" aria-hidden="true" width="280" height="140" hidden></canvas>
+</div>
+<div class="kiln-boy" role="img" aria-label="小窑工正在候火"></div>
+<div class="kiln-curtain">
+<div class="kiln-message">
+<p class="kiln-message-kicker">青瓷 · 窑口</p>
+<h2 class="kiln-message-title">三候成青</h2>
+<p class="kiln-message-copy">将柴拖入窑口，再左右拉动风门。把火候稳在青色区间，烧出一件青瓷。</p>
+<button class="kiln-start" type="button">开始烧制</button>
+<button class="kiln-continue kiln-next" type="button" hidden>继续故事</button>
+</div>
+</div>
+<canvas class="kiln-vessel" width="270" height="300" role="img" aria-label="窑中新制的素坯"></canvas>
+</section>
+</template><template id="emb-template"><section class="embroidery-game silk-studio" hidden aria-label="寿礼苏绣·一针生羽"><div class="emb-guide" role="img" aria-label="沈绣娘示范引针"></div><div class="emb-board"><canvas class="emb-stitches" width="800" height="800" role="application" tabindex="0" aria-label="苏绣绷面。方向键移动，空格或回车提针和落针，退格键拆一针。"></canvas></div><aside class="emb-tools"><p class="emb-caption">沈绣娘 · 寿礼小样</p><h2 class="emb-title">一针生羽</h2><div class="emb-steps"><span>穿线</span><span>走针</span><span>藏尾</span></div><strong class="emb-hint"></strong><p class="emb-count"></p><p class="emb-status" role="status"></p><div class="emb-actions"><button type="button" class="emb-start">拿起丝线</button><button type="button" class="emb-undo" hidden>拆上一针</button><button type="button" class="emb-continue" hidden>继续寿宴</button></div><small class="emb-keys">可拖动，也可先点起点再点终点。<br>键盘用方向键移动，空格落针。</small></aside></section>
+</template><template id="qte-template"><aside class="story-qte" hidden aria-label="剧情动作挑战"><div class="qte-card"><header class="qte-heading"><div><span class="qte-route"></span><h2 class="qte-title"></h2></div><output class="qte-score" aria-label="动作完成进度"></output></header><p id="qte-instruction" class="qte-instruction"></p><div class="qte-steps" aria-label="动作阶段"><span></span><span></span><span></span></div><div class="qte-arena"><div class="qte-character" aria-hidden="true"><i class="qte-pose-idle"></i><i class="qte-pose-pull"></i></div><svg class="qte-tether" viewBox="0 0 400 190" preserveAspectRatio="none" aria-hidden="true"><path class="qte-thread" d="M 176 94 Q 255 114 330 80"/></svg><div class="qte-rail" aria-hidden="true"><i class="qte-zone"></i><b class="qte-marker"></b></div><button type="button" class="qte-handle" aria-label="按住圆柄并左右拖动" aria-describedby="qte-instruction"></button><button type="button" class="qte-beat"><i class="qte-beat-ring" aria-hidden="true"></i><strong>亮相</strong><small>空格 / 点击</small></button></div><div class="qte-live" role="status" aria-live="polite"></div><div class="qte-playfield" hidden><div class="qte-controls"><button type="button" class="qte-left" aria-label="按住向左扶稳">左扶</button><button type="button" class="qte-right" aria-label="按住向右扶稳">右扶</button><button type="button" class="qte-pull">按住引丝 · 松手缓劲</button></div><div class="qte-meter-label"><span class="qte-meter-name"></span><output class="qte-meter-value"></output></div><meter class="qte-meter" min="0" max="1" value="0" aria-label="当前动作进度"></meter><div class="qte-clock"><span class="qte-time-label">余时</span><output class="qte-time"></output></div></div><div class="qte-ready-actions"><button class="qte-start" type="button">开始这一手</button><button class="qte-easy" type="button" aria-pressed="false">宽松节奏</button></div><details class="qte-help"><summary>操作提示</summary><p class="qte-note"></p></details></div></aside><div class="qte-preview" role="status" hidden></div>
+</template>
+</tw-passage></tw-story>
+<script src="workshop.js"></script>
+</body></html>

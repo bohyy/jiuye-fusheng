@@ -175,6 +175,11 @@
     "sha256": "6fdb617877bac60125e122dc5cf820cbcfce54ae12a19db28ae5cf8657ee2782"
   },
   {
+    "path": "assets/5f54441eecc6fc740894.jpg",
+    "size": 400887,
+    "sha256": "5f54441eecc6fc7408945ad9baa83f981c9923587190ba5c5422a5ba8f6f11e1"
+  },
+  {
     "path": "assets/c6a7d1e598a5dd816ffa.mp3",
     "size": 1442002,
     "sha256": "c6a7d1e598a5dd816ffa0f77d1faa77f7ffe7b6aa48c53ac3ed4afa9b48e47e3"

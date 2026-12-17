@@ -13,6 +13,10 @@ text=re.sub(r'data:((?:image|audio)/[A-Za-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)',a
 chapters={html.unescape(m[1]):html.unescape(m[2]) for m in re.finditer(r'<tw-passagedata\b[^>]*name="([^"]+)"[^>]*>(.*?)</tw-passagedata>',text,re.S)}
 for video in json.loads((root/'media-manifest.json').read_text()):
  source=re.search(r'<source\s+src="([^"]+)"',chapters[video['chapter']]);assert source,video['chapter'];text=text.replace(source[1],video['url'])
+# Keep the identity of the published story to allow returning players to resume.
+text=re.sub(r'(<tw-storydata[^>]*name=")[^"]*',lambda m:m[1]+'毕设 · 游戏UI优化版',text,count=1)
+text=re.sub(r'(<tw-storydata[^>]*ifid=")[^"]*',lambda m:m[1]+'8B52F8BE-3BE8-5C80-B657-51E0BB16B0BB',text,count=1)
+text=text.replace('<head>','<head><meta name="jy-workshop" content="play.html"><meta name="jy-edition" content="2026-12-16-scroll">',1)
 text=text.replace('<title>毕设</title>','<title>旧页浮生 · 交互影游</title>').replace('请使用同一文件与浏览器继续','请使用同一网站与浏览器继续')
 assert not re.search(r'file:/+',text),'Local file URL left in web export'
 for m in re.finditer(r'<script\b[^>]*>(.*?)</script>',text,re.S):
